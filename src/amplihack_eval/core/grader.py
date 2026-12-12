@@ -18,6 +18,8 @@ import re
 import statistics
 from dataclasses import dataclass
 
+from amplihack_eval._votes import median_label
+
 logger = logging.getLogger(__name__)
 
 # Maximum number of grading votes to prevent excessive API calls
@@ -200,8 +202,8 @@ def grade_answer(
     """Grade an answer using semantic comparison with optional multi-vote.
 
     When num_votes > 1, runs multiple independent grading calls and takes
-    the median score as the final grade. This reduces grading noise on
-    ambiguous answers.
+    the median of successful votes. Raises RuntimeError if no strict
+    majority of the requested calls succeeds.
 
     Requires the ``anthropic`` package and ``ANTHROPIC_API_KEY`` env var.
 
@@ -249,8 +251,7 @@ def grade_answer(
             logger.warning("Grading vote %d failed: %s", vote_idx, e)
             continue
 
-    if not vote_results:
-        raise RuntimeError("All grading votes failed")
+    label = median_label(len(vote_results), num_votes)
 
     vote_scores = [r.score for r in vote_results]
     median_score = statistics.median(vote_scores)
@@ -260,7 +261,7 @@ def grade_answer(
 
     return GradeResult(
         score=median_score,
-        reasoning=f"[{num_votes}-vote median] {closest_vote.reasoning}",
+        reasoning=f"{label} {closest_vote.reasoning}",
         vote_scores=vote_scores,
     )
 

@@ -189,7 +189,7 @@ Two complementary grading subsystems:
 **Standalone grader** (in `grader.py`):
 - `grade_answer()` -- independent grading function with level-specific criteria
 - Level-aware grading prompts (L3 temporal, L5 contradiction, L9 causal, etc.)
-- Multi-vote support with median aggregation
+- Multi-vote grading requires a strict majority of calls to succeed. The median uses only successful scores and reports any failed votes. Without a majority, `grade_answer()` raises `RuntimeError`.
 
 **Grading dimensions:**
 
